@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}검색 결과 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">🔍 검색 결과</h1>
+    
+    {% if query %}
+        <p>"<strong>{{ query }}</strong>" 검색 결과</p>
+        
+        {% if results %}
+            <ul class="item-list">
+                {% for page in results %}
+                    <li>
+                        <h3><a href="{% url 'wiki:page_detail' page.slug %}">{{ page.title }}</a></h3>
+                        <div class="item-meta">
+                            조회수: {{ page.view_count }} | 
+                            최종 수정: {{ page.updated_at|date:"Y-m-d H:i" }}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>검색 결과가 없습니다.</p>
+        {% endif %}
+    {% else %}
+        <p>검색어를 입력하세요.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ thread.title }} - 토론{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1 class="card-title">
+            {{ thread.title }}
+            {% if thread.is_closed %}
+                🔒 종료됨
+            {% endif %}
+        </h1>
+        <a href="{% url 'wiki:page_detail' page.slug %}" class="btn btn-secondary">문서로 돌아가기</a>
+    </div>
+    
+    <div class="item-meta" style="margin-bottom: 2rem;">
+        문서: <a href="{% url 'wiki:page_detail' page.slug %}">{{ page.title }}</a> |
+        작성자: 
+        {% if thread.created_by %}
+            <a href="{% url 'accounts:profile' thread.created_by.username %}">{{ thread.created_by }}</a>
+        {% else %}
+            익명
+        {% endif %}
+        | {{ thread.created_at|date:"Y-m-d H:i" }}
+    </div>
+    
+    <h2>댓글 ({{ posts|length }})</h2>
+    
+    {% if posts %}
+        <ul class="item-list">
+            {% for post in posts %}
+                <li style="background-color: #f9f9f9; padding: 1.5rem; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <strong>
+                            {% if post.author %}
+                                <a href="{% url 'accounts:profile' post.author.username %}">{{ post.author }}</a>
+                            {% else %}
+                                익명
+                            {% endif %}
+                        </strong>
+                        <span class="item-meta">{{ post.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    <div style="white-space: pre-wrap;">{{ post.content }}</div>
+                    {% if post.created_at != post.edited_at %}
+                        <div class="item-meta" style="margin-top: 0.5rem;">(수정됨: {{ post.edited_at|date:"Y-m-d H:i" }})</div>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>아직 댓글이 없습니다.</p>
+    {% endif %}
+    
+    {% if form %}
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #eee;">
+            <h3>댓글 작성</h3>
+            <form method="post" action="{% url 'discussion:post_create' thread.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ form.content }}
+                </div>
+                <button type="submit" class="btn btn-primary">댓글 작성</button>
+            </form>
+        </div>
+    {% else %}
+        <p style="margin-top: 2rem;">댓글을 작성하려면 <a href="{% url 'accounts:login' %}">로그인</a>하세요.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page.title }} 토론 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">💬 {{ page.title }} - 토론</h1>
+    
+    <div class="tabs">
+        <a href="{% url 'wiki:page_detail' page.slug %}" class="tab">문서</a>
+        <a href="{% url 'wiki:page_history' page.slug %}" class="tab">히스토리</a>
+        <a href="{% url 'discussion:thread_list' page.slug %}" class="tab active">토론</a>
+    </div>
+    
+    <div style="margin: 1rem 0;">
+        {% if user.is_authenticated %}
+            <a href="{% url 'discussion:thread_create' page.slug %}" class="btn btn-primary">새 토론 시작</a>
+        {% else %}
+            <p>토론을 시작하려면 <a href="{% url 'accounts:login' %}">로그인</a>하세요.</p>
+        {% endif %}
+    </div>
+    
+    {% if threads %}
+        <ul class="item-list">
+            {% for thread in threads %}
+                <li>
+                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                        <div>
+                            <h3>
+                                <a href="{% url 'discussion:thread_detail' thread.id %}">{{ thread.title }}</a>
+                                {% if thread.is_pinned %}
+                                    📌
+                                {% endif %}
+                                {% if thread.is_closed %}
+                                    🔒
+                                {% endif %}
+                            </h3>
+                            <div class="item-meta">
+                                작성자: 
+                                {% if thread.created_by %}
+                                    <a href="{% url 'accounts:profile' thread.created_by.username %}">{{ thread.created_by }}</a>
+                                {% else %}
+                                    익명
+                                {% endif %}
+                                | {{ thread.created_at|date:"Y-m-d H:i" }}
+                                | 댓글 {{ thread.post_count }}개
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>아직 토론이 없습니다. 첫 토론을 시작해보세요!</p>
+    {% endif %}
+</div>
+{% endblock %}

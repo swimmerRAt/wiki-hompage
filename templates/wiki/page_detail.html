@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page.title }} - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1 class="card-title">{{ page.title }}</h1>
+        <div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'wiki:page_edit' page.slug %}" class="btn btn-primary">편집</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="tabs">
+        <a href="{% url 'wiki:page_detail' page.slug %}" class="tab active">문서</a>
+        <a href="{% url 'wiki:page_history' page.slug %}" class="tab">히스토리</a>
+        <a href="{% url 'discussion:thread_list' page.slug %}" class="tab">토론 ({{ thread_count }})</a>
+    </div>
+    
+    <div class="item-meta" style="margin-bottom: 1rem;">
+        조회수: {{ page.view_count }} | 
+        최종 수정: {{ page.updated_at|date:"Y-m-d H:i" }}
+        {% if page.is_locked %}
+            | 🔒 편집 잠금
+        {% endif %}
+    </div>
+    
+    <div class="wiki-content">
+        {{ rendered_content|safe }}
+    </div>
+    
+    {% if latest_revision %}
+        <div class="item-meta" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+            마지막 편집: 
+            {% if latest_revision.author %}
+                <a href="{% url 'accounts:profile' latest_revision.author.username %}">{{ latest_revision.author }}</a>
+            {% else %}
+                익명
+            {% endif %}
+            | {{ latest_revision.created_at|date:"Y-m-d H:i" }}
+            {% if latest_revision.summary %}
+                | {{ latest_revision.summary }}
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

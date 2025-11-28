@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page.title }} 편집 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">✏️ {{ page.title }} 편집</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.content.id_for_label }}">내용</label>
+            {{ form.content }}
+            {% if form.content.errors %}
+                <div class="alert alert-error">{{ form.content.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.summary.id_for_label }}">편집 요약</label>
+            {{ form.summary }}
+        </div>
+        
+        <div class="form-group">
+            {{ form.is_minor }}
+            <label for="{{ form.is_minor.id_for_label }}" style="display: inline;">사소한 편집</label>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">저장</button>
+            <a href="{% url 'wiki:page_detail' page.slug %}" class="btn btn-secondary">취소</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

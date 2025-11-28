@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }} 프로필 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">👤 {{ profile_user.username }}님의 프로필</h1>
+    
+    <div style="margin-bottom: 2rem;">
+        {% if profile_user.nickname %}
+            <p><strong>닉네임:</strong> {{ profile_user.nickname }}</p>
+        {% endif %}
+        <p><strong>가입일:</strong> {{ profile_user.created_at|date:"Y년 m월 d일" }}</p>
+        {% if profile_user.bio %}
+            <p><strong>자기소개:</strong></p>
+            <p>{{ profile_user.bio }}</p>
+        {% endif %}
+    </div>
+    
+    <h2>최근 문서 편집</h2>
+    {% if revisions %}
+        <ul class="item-list">
+            {% for revision in revisions %}
+                <li>
+                    <a href="{% url 'wiki:page_detail' revision.page.slug %}">{{ revision.page.title }}</a>
+                    <div class="item-meta">
+                        {{ revision.created_at|date:"Y-m-d H:i" }}
+                        {% if revision.summary %}
+                            | {{ revision.summary }}
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>최근 편집한 문서가 없습니다.</p>
+    {% endif %}
+    
+    <h2 style="margin-top: 2rem;">최근 토론 참여</h2>
+    {% if posts %}
+        <ul class="item-list">
+            {% for post in posts %}
+                <li>
+                    <a href="{% url 'discussion:thread_detail' post.thread.id %}">{{ post.thread.title }}</a>
+                    <div class="item-meta">
+                        {{ post.created_at|date:"Y-m-d H:i" }} | {{ post.content|truncatewords:20 }}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>최근 참여한 토론이 없습니다.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}리비전 보기 - {{ page.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">📄 {{ page.title }} - 리비전 ({{ revision.created_at|date:"Y-m-d H:i" }})</h1>
+    
+    <div class="item-meta" style="margin-bottom: 1rem;">
+        작성자: 
+        {% if revision.author %}
+            <a href="{% url 'accounts:profile' revision.author.username %}">{{ revision.author }}</a>
+        {% else %}
+            익명
+        {% endif %}
+        | {{ revision.created_at|date:"Y-m-d H:i:s" }}
+        {% if revision.summary %}
+            | {{ revision.summary }}
+        {% endif %}
+    </div>
+    
+    <div class="wiki-content">
+        {{ rendered_content|safe }}
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'wiki:page_history' page.slug %}" class="btn btn-secondary">히스토리로 돌아가기</a>
+        <a href="{% url 'wiki:page_detail' page.slug %}" class="btn btn-primary">최신 버전 보기</a>
+    </div>
+</div>
+{% endblock %}

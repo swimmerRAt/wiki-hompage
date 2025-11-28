@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}문서 목록 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">📚 문서 목록</h1>
+    
+    {% if pages %}
+        <ul class="item-list">
+            {% for page in pages %}
+                <li>
+                    <h3><a href="{% url 'wiki:page_detail' page.slug %}">{{ page.title }}</a></h3>
+                    <div class="item-meta">
+                        조회수: {{ page.view_count }} | 
+                        최종 수정: {{ page.updated_at|date:"Y-m-d H:i" }}
+                        {% if page.is_locked %}
+                            | 🔒 편집 잠금
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+        
+        {% if is_paginated %}
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1">처음</a>
+                    <a href="?page={{ page_obj.previous_page_number }}">이전</a>
+                {% endif %}
+                
+                <span class="current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">다음</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}">마지막</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p>아직 문서가 없습니다. 첫 문서를 만들어보세요!</p>
+        <a href="{% url 'wiki:page_create' %}" class="btn btn-primary">새 문서 만들기</a>
+    {% endif %}
+</div>
+{% endblock %}

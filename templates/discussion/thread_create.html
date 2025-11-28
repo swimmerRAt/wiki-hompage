@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}새 토론 만들기 - {{ page.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">💬 새 토론 시작 - {{ page.title }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">토론 제목</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="alert alert-error">{{ form.title.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.first_post.id_for_label }}">첫 댓글</label>
+            {{ form.first_post }}
+            {% if form.first_post.errors %}
+                <div class="alert alert-error">{{ form.first_post.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">토론 시작</button>
+            <a href="{% url 'discussion:thread_list' page.slug %}" class="btn btn-secondary">취소</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

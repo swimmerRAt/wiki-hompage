@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}위키{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <a href="{% url 'wiki:page_list' %}">🌳 나무위키 스타일 위키</a>
+                </div>
+                <div class="navbar-menu">
+                    <form action="{% url 'wiki:search' %}" method="get" class="search-form">
+                        <input type="text" name="q" placeholder="검색..." class="search-input">
+                        <button type="submit" class="btn-search">검색</button>
+                    </form>
+                    <div class="navbar-links">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'accounts:profile' user.username %}">{{ user.username }}</a>
+                            <a href="{% url 'wiki:page_create' %}">새 문서</a>
+                            <form method="post" action="{% url 'accounts:logout' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" style="background: none; border: none; color: white; cursor: pointer; padding: 0.5rem 1rem; border-radius: 4px; font-size: 1rem;">로그아웃</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}">로그인</a>
+                            <a href="{% url 'accounts:signup' %}">회원가입</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 위키 프로젝트 | Django로 만든 나무위키/SCP 스타일 위키</p>
+        </div>
+    </footer>
+</body>
+</html>

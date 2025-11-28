@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}새 문서 만들기 - 위키{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">📝 새 문서 만들기</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">제목</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="alert alert-error">{{ form.title.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.content.id_for_label }}">내용</label>
+            {{ form.content }}
+            {% if form.content.errors %}
+                <div class="alert alert-error">{{ form.content.errors }}</div>
+            {% endif %}
+            <small>마크다운 형식으로 작성하세요</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.summary.id_for_label }}">편집 요약</label>
+            {{ form.summary }}
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">문서 생성</button>
+            <a href="{% url 'wiki:page_list' %}" class="btn btn-secondary">취소</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
